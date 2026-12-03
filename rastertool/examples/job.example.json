@@ -1,0 +1,91 @@
+{
+  "name": "sugarcane-county-demo",
+  "work_dir": "./work",
+  "cache_tiles": 64,
+  "datasets": {
+    "dem":   "./data/dem",
+    "cloud": "./data/qa_cloud",
+    "b2":    "./data/band2",
+    "b3":    "./data/band3",
+    "b4":    "./data/band4",
+    "b5":    "./data/band5"
+  },
+  "steps": [
+    {
+      "name": "ndvi",
+      "op": "expression",
+      "output": "./out/ndvi",
+      "output_type": "float32",
+      "expression": "(b5 - b4) / (b5 + b4)",
+      "inputs": { "b5": "b5", "b4": "b4" }
+    },
+    {
+      "name": "ndvi_scaled",
+      "op": "expression",
+      "output": "./out/ndvi_int",
+      "output_type": "int16",
+      "no_data": -32768,
+      "expression": "x * 10000",
+      "inputs": { "x": "./out/ndvi" }
+    },
+    {
+      "name": "filled_dem",
+      "op": "fill",
+      "output": "./out/filled",
+      "dem": "dem"
+    },
+    {
+      "name": "flow_direction",
+      "op": "flowdir",
+      "output": "./out/flowdir",
+      "dem": "dem"
+    },
+    {
+      "name": "upstream_area",
+      "op": "accumulation",
+      "output": "./out/accum",
+      "dem": "dem"
+    },
+    {
+      "name": "ditches",
+      "op": "stream",
+      "output": "./out/stream_order",
+      "dem": "dem",
+      "threshold": 5000
+    },
+    {
+      "name": "terrain_facing",
+      "op": "slope_aspect",
+      "output": "./out/aspect",
+      "dem": "dem"
+    },
+    {
+      "name": "corrected_b4",
+      "op": "topo_correct",
+      "output": "./out/b4_corrected",
+      "dem": "dem",
+      "band": "b4",
+      "sun_elev": 42.5,
+      "sun_az": 148.0,
+      "method": "c"
+    },
+    {
+      "name": "usable_mask",
+      "op": "cloud_shadow",
+      "output": "./out/cloud_shadow_mask",
+      "cloud": "cloud",
+      "dem": "dem",
+      "sun_elev": 42.5,
+      "sun_az": 148.0,
+      "cloud_height": 1200
+    },
+    {
+      "name": "winter_sun_hours",
+      "op": "sunshine",
+      "output": "./out/sunshine",
+      "dem": "dem",
+      "date": "2026-12-21",
+      "samples": 48
+    }
+  ]
+}
